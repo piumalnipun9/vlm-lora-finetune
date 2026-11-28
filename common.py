@@ -57,16 +57,13 @@ def load_processor(model_id: str = MODEL_ID):
     return proc
 
 
-def load_model(model_id: str = MODEL_ID, dtype=torch.float16, device="cuda"):
-    try:
-        from transformers import AutoModelForImageTextToText as AutoVLM
-    except ImportError:  # older transformers
-        from transformers import AutoModelForVision2Seq as AutoVLM
-    try:
-        model = AutoVLM.from_pretrained(model_id, dtype=dtype)        # transformers >= 4.56
-    except TypeError:
-        model = AutoVLM.from_pretrained(model_id, torch_dtype=dtype)  # older versions
-    return model.to(device)
+def load_model(model_id: str = MODEL_ID, dtype=torch.float16, device="cuda", local: bool = True):
+    """local=True builds the model from the editable copy in ./smolvlm (same weights)."""
+    if local:
+        from smolvlm import SmolVLMForConditionalGeneration as VLM
+    else:
+        from transformers import AutoModelForImageTextToText as VLM
+    return VLM.from_pretrained(model_id, dtype=dtype).to(device)
 
 
 def count_params(model) -> dict:

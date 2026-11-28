@@ -38,9 +38,17 @@ The data is rebuilt deterministically by `data_prep.py` (not stored in the repo;
 
 Full finetuning on B: 0.596 / 0.584 (two seeds). LoRA and DoRA tie at rank 4 and rank 8.
 
-Magnitude–direction coupling (mean within-step correlation of ΔD and ΔM over layers of each type):
-LoRA 0.49–0.71 (vision), DoRA 0.15–0.60, full finetuning 0.17–0.19. DoRA is less coupled than LoRA in
-all 12 paired comparisons, and on design B matches full finetuning.
+LoRA vs DoRA gaps are all within ±0.01, and every 95% paired-bootstrap interval contains zero.
+
+Magnitude–direction coupling is the mean within-step correlation of ΔD and ΔM over layers of each type. In the
+vision encoder it is LoRA 0.49–0.71, DoRA 0.15–0.60 and full finetuning 0.17–0.19. DoRA is less coupled than LoRA in
+all 12 paired comparisons, and on design B its average matches full finetuning. Layer by layer it does not match:
+on vision query/key matrices full finetuning is negative (−0.42, as in the DoRA paper), while DoRA is positive (+0.50).
+
+Why ~0.6 and not higher:
+- The reference captions themselves contain the category word only 86% of the time.
+- Categories never seen in training score 0.26, against 0.63 for seen ones.
+- The 2,968 training objects cover 424 of LVIS's 1,155 categories.
 
 ## Files
 
@@ -53,7 +61,9 @@ all 12 paired comparisons, and on design B matches full finetuning.
 | `evaluate.py` | generate descriptions, score them |
 | `metrics.py` | object hit rate, short-name extraction, CIDEr / BLEU / ROUGE |
 | `run_queue.py` | resumable queue of train + eval jobs |
-| `pipeline.ipynb` | end-to-end notebook (built by `make_nb.py`) |
+| `analysis.py` | results table, paired bootstrap gaps, ΔD–ΔM coupling, accuracy-ceiling checks |
+| `smolvlm/` | editable copy of the SmolVLM model code (transformers 5.22.1); `common.load_model()` uses it |
+| `pipeline.ipynb` | **all code + every experiment in one notebook** (built by `make_nb.py`) |
 | `results/`, `runs/` | metrics, predictions, training logs (weights are not tracked) |
 
 ```bash
@@ -62,4 +72,25 @@ python train.py --data data --design C --method dora --out runs/C_dora_r8
 python evaluate.py --data data --design C --run runs/C_dora_r8 --out results/C_dora_r8
 ```
 
-fp16 throughout (runs on a T4 / Turing GPU; no bf16).
+fp16 throughout (runs on a T4 / Turing GPU; no bf16). Pinned: transformers 5.22.1, peft 0.21.2, accelerate 1.16.0.
+
+## Changing the architecture
+
+`smolvlm/modeling_smolvlm.py` is the full model:
+- `SmolVLMVisionTransformer` is the SigLIP encoder.
+- `SmolVLMConnector` does pixel shuffle and projection.
+- `SmolVLMModel.inputs_merger` places image features into the text sequence.
+
+`load_model(local=True)` (the default) builds from this copy. It gives logits identical to the stock model
+(max difference 0.0), and the pretrained weights load as long as parameter names are kept. New modules, such as
+a mask embedding, start from their own initialisation.
+
+## Dataset size
+
+| Subset | Images | Size |
+|---|---|---|
+| this repo: 14 LVIS shards | 3,468 objects | ~0.7 GB |
+| full LVIS subset | 90,613 images, 373,551 objects, 1,155 categories | 15.6 GB |
+| whole Describe Anything set (LVIS, COCO-Stuff, Mapillary, OpenImages, PACO, SAM, SA-V) | — | ~471 GB |
+
+`data_prep.py --n-shards 305 --train-size 90000` builds from all LVIS shards (one object per image, as now).
