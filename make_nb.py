@@ -61,8 +61,7 @@ else:
     ROOT = os.getcwd()     # run locally from the repo folder
 os.makedirs(f'{ROOT}/smolvlm', exist_ok=True)
 os.chdir(ROOT); sys.path.insert(0, ROOT)
-DATA, RUNS, RESULTS = f'{ROOT}/data', f'{ROOT}/runs', f'{ROOT}/results'
-print(ROOT)
+DATA, RUNS, RESULTS = 'data', 'runs', 'results'   # relative to ROOT
 """)
 code("""
 # versions the reported results were produced with (installed only if missing)
@@ -73,7 +72,9 @@ def _v(p):
 if (_v('transformers'), _v('peft'), _v('accelerate'), _v('pycocoevalcap')) != ('5.22.1', '0.21.2', '1.16.0', '1.2'):
     !pip install -q transformers==5.22.1 peft==0.21.2 accelerate==1.16.0 pycocoevalcap==1.2 pandas matplotlib
     !pip uninstall -y -q torchao   # an old torchao (Colab) breaks recent peft; it is not used here
+import warnings; warnings.filterwarnings('ignore', message='IProgress not found')
 import torch, transformers, peft
+transformers.logging.set_verbosity_error(); transformers.logging.disable_progress_bar()
 print('torch', torch.__version__, '| transformers', transformers.__version__, '| peft', peft.__version__)
 !nvidia-smi --query-gpu=name,memory.total --format=csv
 """)
@@ -113,9 +114,9 @@ objects deterministically (seed 42). About 5 to 10 minutes.
 """)
 code("""
 if not os.path.exists(f'{DATA}/test.jsonl'):
-    !python data_prep.py --out {DATA} --cache {ROOT}/cache && rm -rf {ROOT}/cache
-!python preview_designs.py --data {DATA} --n 3 --out {ROOT}/preview_designs.jpg
-from IPython.display import Image as Show; Show(f'{ROOT}/preview_designs.jpg')
+    !python data_prep.py --out {DATA} --cache cache && rm -rf cache
+!python preview_designs.py --data {DATA} --n 3 --out preview_designs.jpg
+from IPython.display import Image as Show; Show('preview_designs.jpg')
 """)
 
 md("""
@@ -205,7 +206,7 @@ for j, (label, run) in enumerate({'LoRA': 'B_lora_r8', 'DoRA': 'B_dora_r8', 'Ful
         s = df[(df.part == part) & (df.kind == 'q_proj')]
         sc = ax[i, j].scatter(s.dD, s.dM, c=s.step, s=8, cmap='viridis')
         ax[i, j].set_title(f'{label}, {part} q_proj'); ax[i, j].set_xlabel('ΔD'); ax[i, j].set_ylabel('ΔM')
-fig.colorbar(sc, ax=ax, label='step'); plt.savefig(f'{ROOT}/dmdd_B.png', dpi=150, bbox_inches='tight'); plt.show()
+fig.colorbar(sc, ax=ax, label='step'); plt.savefig('dmdd_B.png', dpi=150, bbox_inches='tight'); plt.show()
 """)
 
 md("""
