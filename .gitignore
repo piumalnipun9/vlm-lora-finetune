@@ -1,0 +1,10 @@
+__pycache__/
+.ipynb_checkpoints/
+# model weights and tokenizer copies are re-created by train.py
+*.safetensors
+runs/*/final/tokenizer*
+runs/*/final/*.jinja
+runs/*/final/processor_config.json
+runs/*/checkpoints/
+data/
+cache/

@@ -1,0 +1,55 @@
+{
+  "all": {
+    "n": 500,
+    "hit_rate": 0.61,
+    "name_hit_rate": 0.544,
+    "empty_rate": 0.0,
+    "mean_words": 40.46,
+    "CIDEr": 0.36907229078945997,
+    "BLEU4": 0.11296133542984996,
+    "ROUGE_L": 0.3192035640601928
+  },
+  "small": {
+    "n": 168,
+    "hit_rate": 0.5654761904761905,
+    "name_hit_rate": 0.5119047619047619,
+    "empty_rate": 0.0,
+    "mean_words": 36.029761904761905,
+    "CIDEr": 0.356978774401019,
+    "BLEU4": 0.10420956618097817,
+    "ROUGE_L": 0.30923661319045737
+  },
+  "medium": {
+    "n": 166,
+    "hit_rate": 0.6265060240963856,
+    "name_hit_rate": 0.5783132530120482,
+    "empty_rate": 0.0,
+    "mean_words": 40.75301204819277,
+    "CIDEr": 0.3463470335241658,
+    "BLEU4": 0.1089054349338845,
+    "ROUGE_L": 0.3215701992599081
+  },
+  "large": {
+    "n": 166,
+    "hit_rate": 0.6385542168674698,
+    "name_hit_rate": 0.5421686746987951,
+    "empty_rate": 0.0,
+    "mean_words": 44.65060240963855,
+    "CIDEr": 0.42334921605310694,
+    "BLEU4": 0.12381137891073728,
+    "ROUGE_L": 0.3269239634756312
+  },
+  "config": {
+    "data": "/content/data",
+    "design": "B",
+    "out": "/content/results/B_lora_r8_s7",
+    "run": "/content/runs/B_lora_r8_s7",
+    "prompt": "",
+    "split": "test",
+    "bs": 16,
+    "max_new_tokens": 128,
+    "limit": null,
+    "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "minutes": 2.6
+  }
+}

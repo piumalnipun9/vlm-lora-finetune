@@ -1,0 +1,55 @@
+{
+  "all": {
+    "n": 500,
+    "hit_rate": 0.52,
+    "name_hit_rate": 0.346,
+    "empty_rate": 0.0,
+    "mean_words": 14.32,
+    "CIDEr": 0.03682432236811675,
+    "BLEU4": 0.006690087990204669,
+    "ROUGE_L": 0.15734718861195698
+  },
+  "small": {
+    "n": 168,
+    "hit_rate": 0.4523809523809524,
+    "name_hit_rate": 0.3392857142857143,
+    "empty_rate": 0.0,
+    "mean_words": 16.18452380952381,
+    "CIDEr": 0.010005344036229732,
+    "BLEU4": 0.006753086260070391,
+    "ROUGE_L": 0.14514663041603745
+  },
+  "medium": {
+    "n": 166,
+    "hit_rate": 0.4939759036144578,
+    "name_hit_rate": 0.3493975903614458,
+    "empty_rate": 0.0,
+    "mean_words": 12.506024096385541,
+    "CIDEr": 0.03773821190812093,
+    "BLEU4": 0.004663144148474291,
+    "ROUGE_L": 0.15631444383120993
+  },
+  "large": {
+    "n": 166,
+    "hit_rate": 0.6144578313253012,
+    "name_hit_rate": 0.3493975903614458,
+    "empty_rate": 0.0,
+    "mean_words": 14.24698795180723,
+    "CIDEr": 0.06373347927280336,
+    "BLEU4": 0.007399384346219274,
+    "ROUGE_L": 0.1707274862656829
+  },
+  "config": {
+    "data": "/content/data",
+    "design": "D",
+    "out": "/content/results/zeroshot_D",
+    "run": null,
+    "prompt": "",
+    "split": "test",
+    "bs": 16,
+    "max_new_tokens": 128,
+    "limit": null,
+    "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "minutes": 3.5
+  }
+}

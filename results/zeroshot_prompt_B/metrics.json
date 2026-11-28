@@ -1,0 +1,55 @@
+{
+  "all": {
+    "n": 500,
+    "hit_rate": 0.35,
+    "name_hit_rate": 0.01,
+    "empty_rate": 0.0,
+    "mean_words": 11.078,
+    "CIDEr": 0.009059671294568347,
+    "BLEU4": 7.564661712434754e-08,
+    "ROUGE_L": 0.07554404992639438
+  },
+  "small": {
+    "n": 168,
+    "hit_rate": 0.26785714285714285,
+    "name_hit_rate": 0.005952380952380952,
+    "empty_rate": 0.0,
+    "mean_words": 11.267857142857142,
+    "CIDEr": 0.0031153834395193356,
+    "BLEU4": 1.1353366020541354e-07,
+    "ROUGE_L": 0.07434505571156114
+  },
+  "medium": {
+    "n": 166,
+    "hit_rate": 0.3313253012048193,
+    "name_hit_rate": 0.006024096385542169,
+    "empty_rate": 0.0,
+    "mean_words": 11.289156626506024,
+    "CIDEr": 0.0105658947227336,
+    "BLEU4": 1.0457623996329341e-07,
+    "ROUGE_L": 0.07743727421799732
+  },
+  "large": {
+    "n": 166,
+    "hit_rate": 0.45180722891566266,
+    "name_hit_rate": 0.018072289156626505,
+    "empty_rate": 0.0,
+    "mean_words": 10.674698795180722,
+    "CIDEr": 0.013779984484299283,
+    "BLEU4": 7.712412047055832e-08,
+    "ROUGE_L": 0.0748642655630564
+  },
+  "config": {
+    "data": "/content/data",
+    "design": "B",
+    "out": "/content/results/zeroshot_prompt_B",
+    "run": null,
+    "prompt": "Describe the object that is not dimmed.",
+    "split": "test",
+    "bs": 16,
+    "max_new_tokens": 128,
+    "limit": null,
+    "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "minutes": 1.6
+  }
+}

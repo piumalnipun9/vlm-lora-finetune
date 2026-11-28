@@ -1,0 +1,32 @@
+{
+  "data": "/content/data",
+  "out": "/content/runs/B_dora_r4",
+  "design": "B",
+  "method": "dora",
+  "where": "both",
+  "rank": 4,
+  "alpha": 8,
+  "dropout": 0.05,
+  "lr": 0.0002,
+  "epochs": 2.0,
+  "bs": 4,
+  "grad_accum": 4,
+  "max_target_tokens": 128,
+  "prompt": "",
+  "limit": null,
+  "n_dmdd": 8,
+  "grad_ckpt": false,
+  "workers": 2,
+  "seed": 42,
+  "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+  "params": {
+    "total": 510730112,
+    "trainable": 3247808,
+    "trainable_pct": 0.635914727502889
+  },
+  "total_steps": 372,
+  "train_examples": 2968,
+  "train_minutes": 46.2,
+  "peak_gpu_gb": 8.3,
+  "final_loss": 1.8003456115722656
+}
