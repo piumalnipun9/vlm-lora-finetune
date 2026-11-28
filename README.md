@@ -62,7 +62,7 @@ Why ~0.6 and not higher:
 | `metrics.py` | object hit rate, short-name extraction, CIDEr / BLEU / ROUGE |
 | `run_queue.py` | resumable queue of train + eval jobs |
 | `analysis.py` | results table, paired bootstrap gaps, ΔD–ΔM coupling, accuracy-ceiling checks |
-| `smolvlm/` | editable copy of the SmolVLM model code (transformers 5.22.1); `common.load_model()` uses it |
+| `smolvlm/` | editable copy of the SmolVLM model code (transformers 5.22.1), not used by default |
 | `pipeline.ipynb` | **all code + every experiment in one notebook** (built by `make_nb.py`) |
 | `results/`, `runs/` | metrics, predictions, training logs (weights are not tracked) |
 
@@ -74,6 +74,9 @@ python evaluate.py --data data --design C --run runs/C_dora_r8 --out results/C_d
 
 fp16 throughout (runs on a T4 / Turing GPU; no bf16). Pinned: transformers 5.22.1, peft 0.21.2, accelerate 1.16.0.
 
+`pipeline.ipynb` was tested on a free Colab T4 (torch 2.14.1): it rebuilt the data, reran zero-shot C (0.476, identical)
+and retrained LoRA C r8 in 20 minutes (0.620 vs 0.618). The other runs were loaded from `results/` and `runs/`.
+
 ## Changing the architecture
 
 `smolvlm/modeling_smolvlm.py` is the full model:
@@ -81,7 +84,7 @@ fp16 throughout (runs on a T4 / Turing GPU; no bf16). Pinned: transformers 5.22.
 - `SmolVLMConnector` does pixel shuffle and projection.
 - `SmolVLMModel.inputs_merger` places image features into the text sequence.
 
-`load_model(local=True)` (the default) builds from this copy. It gives logits identical to the stock model
+`load_model(local=True)` builds from this copy (the default is the stock transformers model, which the notebook uses). It gives logits identical to the stock model
 (max difference 0.0), and the pretrained weights load as long as parameter names are kept. New modules, such as
 a mask embedding, start from their own initialisation.
 

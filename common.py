@@ -57,8 +57,8 @@ def load_processor(model_id: str = MODEL_ID):
     return proc
 
 
-def load_model(model_id: str = MODEL_ID, dtype=torch.float16, device="cuda", local: bool = True):
-    """local=True builds the model from the editable copy in ./smolvlm (same weights)."""
+def load_model(model_id: str = MODEL_ID, dtype=torch.float16, device="cuda", local: bool = False):
+    """local=True builds the model from the editable copy in ./smolvlm (same weights, for architecture changes)."""
     if local:
         from smolvlm import SmolVLMForConditionalGeneration as VLM
     else:

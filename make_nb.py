@@ -9,9 +9,7 @@ import json
 from pathlib import Path
 
 SOURCES = ["designs.py", "data_prep.py", "common.py", "metrics.py", "train.py", "evaluate.py",
-           "preview_designs.py", "run_queue.py", "analysis.py",
-           "smolvlm/__init__.py", "smolvlm/configuration_smolvlm.py", "smolvlm/modeling_smolvlm.py",
-           "smolvlm/processing_smolvlm.py"]
+           "preview_designs.py", "run_queue.py", "analysis.py"]
 cells = []
 
 
@@ -41,10 +39,10 @@ text prompt. The mask is shown to the model in one of four ways:
 The runs also test the DoRA paper's claim that DoRA's magnitude and direction updates are decoupled, like
 full finetuning and unlike LoRA, here in a vision encoder.
 
-**Everything is in this notebook.** Section 1 writes all source files (including an editable copy of the
-SmolVLM model code in `smolvlm/`), so the notebook alone reproduces the results.
+**Everything is in this notebook.** Section 1 writes all source files, so the notebook alone reproduces the
+results.
 Data: Describe Anything (NVIDIA, LVIS subset), 2,968 train / 500 test objects, seed 42. fp16 (T4 or any
-Turing GPU or newer). Full run: about 5 GPU-hours on a 16 GB card.
+Turing GPU or newer). Full run: about 6 to 8 GPU-hours on a T4 (a LoRA run takes about 20 min, DoRA about 1.6x) (more than one free session: set `USE_DRIVE = True` and rerun section 3 after a disconnect; finished jobs are skipped).
 """)
 
 md("## 0. Setup")
@@ -59,7 +57,7 @@ elif IN_COLAB:
     ROOT = '/content/object-describer'
 else:
     ROOT = os.getcwd()     # run locally from the repo folder
-os.makedirs(f'{ROOT}/smolvlm', exist_ok=True)
+os.makedirs(ROOT, exist_ok=True)
 os.chdir(ROOT); sys.path.insert(0, ROOT)
 DATA, RUNS, RESULTS = 'data', 'runs', 'results'   # relative to ROOT
 """)
@@ -81,31 +79,12 @@ print('torch', torch.__version__, '| transformers', transformers.__version__, '|
 
 md("""
 ## 1. Source code
-Each cell writes one file. `smolvlm/modeling_smolvlm.py` is the model itself (copied from transformers
-5.22.1); `common.load_model()` builds the model from this copy, so editing it changes the architecture.
-The pretrained weights load into it as long as parameter names stay the same.
+Each cell writes one file. The model is the stock SmolVLM-500M-Instruct from `transformers`.
 """)
 for src in SOURCES:
     body = Path(src).read_text().rstrip("\n")
     md(f"### `{src}`")
-    code(f"%%writefile {src}\n{body}", hide=src.startswith("smolvlm/"))
-
-md("""
-### Check: the local model copy gives the same outputs as the stock transformers model
-""")
-code("""
-import importlib, common; importlib.reload(common)
-from PIL import Image
-proc = common.load_processor()
-x = proc(text=[common.build_prompt(proc, 1)], images=[[Image.new('RGB', (512, 384), (120, 60, 30))]],
-         return_tensors='pt').to('cuda')
-outs = []
-for local in (True, False):
-    m = common.load_model(local=local).eval()
-    with torch.no_grad(): outs.append(m(**x).logits.float().cpu())
-    print(type(m).__module__, common.count_params(m)); del m; torch.cuda.empty_cache()
-print('max |difference| in logits:', (outs[0] - outs[1]).abs().max().item())
-""")
+    code(f"%%writefile {src}\n{body}")
 
 md("""
 ## 2. Dataset
