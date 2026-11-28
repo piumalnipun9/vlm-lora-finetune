@@ -66,7 +66,8 @@ def main():
                     + (f"_s{seed}" if seed != "42" else ""))
             log = runs / f"{name}.log"
             rc = 0
-            if not (runs / name / "final").exists():
+            done = (results / name / "metrics.json").exists()
+            if not done and not (runs / name / "final").exists():
                 cmd = [py, "train.py", "--data", a.data, "--design", design, "--method", method,
                        "--epochs", a.epochs, "--seed", seed, "--out", str(runs / name)]
                 cmd += ["--grad-ckpt"] if method == "full" else ["--rank", rank]

@@ -65,9 +65,14 @@ DATA, RUNS, RESULTS = f'{ROOT}/data', f'{ROOT}/runs', f'{ROOT}/results'
 print(ROOT)
 """)
 code("""
-# versions the reported results were produced with
-!pip install -q transformers==5.22.1 peft==0.21.2 accelerate==1.16.0 pycocoevalcap==1.2
-!pip uninstall -y -q torchao   # an old torchao (Colab) breaks recent peft; it is not used here
+# versions the reported results were produced with (installed only if missing)
+import importlib.metadata as md
+def _v(p):
+    try: return md.version(p)
+    except md.PackageNotFoundError: return None
+if (_v('transformers'), _v('peft'), _v('accelerate'), _v('pycocoevalcap')) != ('5.22.1', '0.21.2', '1.16.0', '1.2'):
+    !pip install -q transformers==5.22.1 peft==0.21.2 accelerate==1.16.0 pycocoevalcap==1.2 pandas matplotlib
+    !pip uninstall -y -q torchao   # an old torchao (Colab) breaks recent peft; it is not used here
 import torch, transformers, peft
 print('torch', torch.__version__, '| transformers', transformers.__version__, '| peft', peft.__version__)
 !nvidia-smi --query-gpu=name,memory.total --format=csv
@@ -135,16 +140,43 @@ JOBS = ['zs:A', 'zs:B', 'zs:C', 'zs:D', 'zsp:A', 'zsp:B', 'zsp:C', 'zsp:D',
 !cat {RUNS}/queue_status.txt
 """)
 code("""
-# finetuned weights are not needed for the analysis; free the disk
-!rm -rf {RUNS}/*/final/*.safetensors {RUNS}/*/checkpoints
+# finetuned weights are not needed for the analysis; set CLEAN = True to free the disk
+CLEAN = False
+if CLEAN:
+    !rm -rf {RUNS}/*/final/*.safetensors {RUNS}/*/checkpoints
 """)
 
 md("## 4. Results")
 code("""
 import importlib, analysis; importlib.reload(analysis)
 from pathlib import Path
-import pandas as pd; pd.set_option('display.width', 200)
+import json, pandas as pd; pd.set_option('display.width', 200)
 analysis.results_table(Path(RESULTS))
+""")
+code("""
+import matplotlib.pyplot as plt
+T = analysis.results_table(Path(RESULTS))
+R = pd.DataFrame({name: [T.loc[f'zeroshot_{d}', 'hit_all'], T.loc[f'{d}_lora_r8', 'hit_all'], T.loc[f'{d}_dora_r8', 'hit_all']]
+                  for d, name in zip('ABCD', ['A crop', 'B dimmed', 'C outline', 'D two images'])},
+                 index=['zero-shot', 'LoRA r8', 'DoRA r8']).T
+R.plot.bar(rot=0, figsize=(8, 3.6), ylim=(0.3, 0.7), ylabel='object hit rate', title='Hit rate by design (500 test objects)')
+plt.tight_layout(); plt.show()
+""")
+md("Training loss (caption tokens): design B with two seeds, and every design at rank 8.")
+code("""
+def loss_curve(run):
+    h = pd.DataFrame(json.load(open(f'{RUNS}/{run}/log_history.json')))
+    return h[h['loss'].notna()] if 'loss' in h else h.iloc[:0]
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.8))
+for run, col in [('B_lora_r8', 'C0'), ('B_dora_r8', 'C1'), ('B_full', 'C2')]:
+    for suffix, ls in [('', '-'), ('_s7', '--')]:
+        h = loss_curve(run + suffix); ax[0].plot(h.step, h.loss, ls, color=col, label=run + (suffix or '_s42'))
+ax[0].set_xlabel('step'); ax[0].set_ylabel('train loss'); ax[0].set_title('Design B (dashed: seed 7)'); ax[0].legend(fontsize=8)
+for d, col in zip('ABCD', ['C0', 'C1', 'C2', 'C3']):
+    for m, ls in [('lora', '-'), ('dora', '--')]:
+        h = loss_curve(f'{d}_{m}_r8'); ax[1].plot(h.step, h.loss, ls, color=col, label=f'{d} {m}')
+ax[1].set_xlabel('step'); ax[1].set_title('All designs, rank 8 (solid LoRA, dashed DoRA)'); ax[1].legend(fontsize=8, ncol=2)
+plt.tight_layout(); plt.show()
 """)
 md("Paired differences in hit rate (b − a, same 500 test objects) with 95% bootstrap intervals (5,000 resamples).")
 code("""
